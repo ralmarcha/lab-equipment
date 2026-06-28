@@ -72,16 +72,20 @@ export class EquipmentListComponent implements OnInit {
   configurarFiltroPersonalizado(): void {
     this.dataSource.filterPredicate = (data: any, filter: string) => {
       const filters = JSON.parse(filter);
+
       const matchTexto =
         !filters.texto ||
-        data.codigo?.toLowerCase().includes(filters.texto) ||
+        data.numeroRegistro?.toLowerCase().includes(filters.texto) ||
         data.nombre?.toLowerCase().includes(filters.texto) ||
         data.marca?.toLowerCase().includes(filters.texto) ||
         data.numeroSerie?.toLowerCase().includes(filters.texto);
 
       const matchEstado = !filters.estado || data.estado === filters.estado;
       const matchAlerta =
-        !filters.alerta || data.nivelAlerta === filters.alerta;
+        !filters.alerta ||
+        (filters.alerta === 'VENCIDO'
+          ? ['VENCIDO', 'CRITICO', 'AVISO'].includes(data.nivelAlerta)
+          : data.nivelAlerta === filters.alerta);
 
       return matchTexto && matchEstado && matchAlerta;
     };
@@ -121,10 +125,11 @@ export class EquipmentListComponent implements OnInit {
   }
 
   aplicarFiltroAlertasRapido(): void {
-    this.alertaFiltro = 'CRITICO';
+    this.filtro = '';
+    this.estadoFiltro = '';
+    this.alertaFiltro = 'VENCIDO';
     this.aplicarFiltro();
   }
-
   eliminar(equipo: Equipment): void {
     if (confirm(`¿Eliminar el equipo "${equipo.nombre}"?`)) {
       this.equipmentService.delete(equipo.id!).subscribe(() => {

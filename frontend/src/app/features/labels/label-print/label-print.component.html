@@ -1,1 +1,268 @@
-<p>label-print works!</p>
+<!-- Panel de control (se oculta al imprimir) -->
+<div class="no-print" style="padding: 24px">
+  <div
+    style="
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    "
+  >
+    <h1 style="margin: 0; display: flex; align-items: center; gap: 8px">
+      <mat-icon>label</mat-icon> Impresión de Etiquetas
+    </h1>
+  </div>
+
+  <!-- Opciones -->
+  <div
+    style="
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    "
+  >
+    <mat-card>
+      <mat-card-header
+        ><mat-card-title>Tipo de etiqueta</mat-card-title></mat-card-header
+      >
+      <mat-card-content style="padding-top: 16px">
+        <mat-radio-group
+          [(ngModel)]="tipoEtiqueta"
+          style="display: flex; flex-direction: column; gap: 12px"
+        >
+          <mat-radio-button value="identificacion">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding-left: 4px;
+              "
+            >
+              <mat-icon style="color: #1565c0">badge</mat-icon>
+              <div>
+                <strong style="display: block">Identificación</strong>
+                <small style="color: #757575"
+                  >Código, nombre, marca, serie, ubicación</small
+                >
+              </div>
+            </div>
+          </mat-radio-button>
+          <mat-radio-button value="calibracion">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding-left: 4px;
+              "
+            >
+              <mat-icon style="color: #1565c0">tune</mat-icon>
+              <div>
+                <strong style="display: block">Estado de Calibración</strong>
+                <small style="color: #757575"
+                  >Fecha validez, próxima calibración, semáforo</small
+                >
+              </div>
+            </div>
+          </mat-radio-button>
+        </mat-radio-group>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header><mat-card-title>Tamaño</mat-card-title></mat-card-header>
+      <mat-card-content style="padding-top: 16px">
+        <mat-button-toggle-group
+          [(ngModel)]="tamano"
+          style="margin-bottom: 16px"
+        >
+          <mat-button-toggle value="pequena"
+            >Pequeña<br /><small>40×25mm</small></mat-button-toggle
+          >
+          <mat-button-toggle value="mediana"
+            >Mediana<br /><small>70×40mm</small></mat-button-toggle
+          >
+          <mat-button-toggle value="grande"
+            >Grande<br /><small>100×60mm</small></mat-button-toggle
+          >
+        </mat-button-toggle-group>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Selección de equipos -->
+  <mat-card style="margin-bottom: 16px">
+    <mat-card-header>
+      <mat-card-title
+        >Seleccionar equipos ({{
+          seleccionados.size
+        }}
+        seleccionados)</mat-card-title
+      >
+      <span style="flex: 1"></span>
+      <button mat-button (click)="seleccionarTodos()">Seleccionar todos</button>
+      <button mat-button (click)="limpiarSeleccion()">Limpiar</button>
+    </mat-card-header>
+    <mat-card-content>
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+          gap: 8px;
+          max-height: 300px;
+          overflow-y: auto;
+          padding: 8px 0;
+        "
+      >
+        <div
+          *ngFor="let eq of equipos"
+          (click)="toggleSeleccion(eq.id!)"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+          "
+          [style.border]="
+            seleccionados.has(eq.id!)
+              ? '1px solid #1565C0'
+              : '1px solid #E0E0E0'
+          "
+          [style.background]="seleccionados.has(eq.id!) ? '#E3F2FD' : 'white'"
+        >
+          <mat-checkbox
+            [checked]="seleccionados.has(eq.id!)"
+            (change)="toggleSeleccion(eq.id!)"
+            (click)="$event.stopPropagation()"
+          >
+          </mat-checkbox>
+          <div style="flex: 1">
+            <strong style="display: block; font-size: 0.85rem">{{
+              eq.numeroRegistro
+            }}</strong>
+            <span style="display: block; font-size: 0.8rem; color: #424242">{{
+              eq.nombre
+            }}</span>
+            <small style="color: #9e9e9e">{{ eq.marca }}</small>
+          </div>
+          <span
+            *ngIf="eq.seCalibraConFrecuencia"
+            style="
+              font-size: 0.65rem;
+              font-weight: 700;
+              padding: 2px 6px;
+              border-radius: 4px;
+            "
+            [style.background]="
+              getNivelAlerta(eq) === 'OK'
+                ? '#E8F5E9'
+                : getNivelAlerta(eq) === 'VENCIDO'
+                  ? '#FFEBEE'
+                  : '#FFFDE7'
+            "
+            [style.color]="
+              getNivelAlerta(eq) === 'OK'
+                ? '#2E7D32'
+                : getNivelAlerta(eq) === 'VENCIDO'
+                  ? '#C62828'
+                  : '#F57F17'
+            "
+          >
+            {{ getNivelAlerta(eq) }}
+          </span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div style="display: flex; justify-content: flex-end; margin-bottom: 24px">
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="imprimirEtiquetas()"
+      [disabled]="seleccionados.size === 0"
+    >
+      <mat-icon>print</mat-icon>
+      Imprimir {{ seleccionados.size }} etiqueta{{
+        seleccionados.size !== 1 ? "s" : ""
+      }}
+    </button>
+  </div>
+
+  <!-- Preview etiquetas -->
+  <h3 style="margin-bottom: 12px; color: #757575">Vista previa</h3>
+</div>
+
+<!-- Área de etiquetas (visible en pantalla y al imprimir) -->
+<div class="etiquetas-area" [class]="'tamano-' + tamano">
+  <!-- ETIQUETA IDENTIFICACIÓN -->
+  <ng-container *ngIf="tipoEtiqueta === 'identificacion'">
+    <div class="etiqueta etiqueta-id" *ngFor="let eq of equiposSeleccionados">
+      <div class="etiqueta-header-strip">EQUIPO DE LABORATORIO</div>
+      <div class="etiqueta-body">
+        <div class="etiqueta-codigo">{{ eq.numeroRegistro }}</div>
+        <div class="etiqueta-nombre">{{ eq.nombre }}</div>
+        <div class="etiqueta-datos-row">
+          <div class="etiqueta-dato" *ngIf="eq.marca">
+            <span class="dato-label">Marca</span>
+            <span class="dato-valor">{{ eq.marca }}</span>
+          </div>
+          <div class="etiqueta-dato" *ngIf="eq.modelo">
+            <span class="dato-label">Modelo</span>
+            <span class="dato-valor">{{ eq.modelo }}</span>
+          </div>
+          <div class="etiqueta-dato" *ngIf="eq.numeroSerie">
+            <span class="dato-label">N.º Serie</span>
+            <span class="dato-valor">{{ eq.numeroSerie }}</span>
+          </div>
+          <div class="etiqueta-dato" *ngIf="eq.ubicacion">
+            <span class="dato-label">Ubicación</span>
+            <span class="dato-valor">{{ eq.ubicacion }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ETIQUETA CALIBRACIÓN -->
+  <ng-container *ngIf="tipoEtiqueta === 'calibracion'">
+    <div
+      class="etiqueta etiqueta-calib"
+      *ngFor="let eq of equiposSeleccionados"
+      [style.border-color]="getColorCalib(eq)"
+    >
+      <div class="calib-banda" [style.background]="getColorCalib(eq)">
+        <span class="calib-estado">{{ getEstadoCalib(eq) }}</span>
+      </div>
+      <div class="calib-body">
+        <div class="calib-equipo-codigo">{{ eq.numeroRegistro }}</div>
+        <div class="calib-equipo-nombre">{{ eq.nombre }}</div>
+        <div class="calib-fechas">
+          <div class="calib-fecha-item">
+            <span class="fecha-label">Última calibración</span>
+            <span class="fecha-valor">{{
+              eq.ultimaCalibracion | date: "dd/MM/yyyy"
+            }}</span>
+          </div>
+          <div class="calib-fecha-item calib-proxima">
+            <span class="fecha-label">VÁLIDO HASTA</span>
+            <span
+              class="fecha-valor fecha-grande"
+              [style.color]="getColorCalib(eq)"
+            >
+              {{ eq.proximaCalibracion | date: "dd/MM/yyyy" }}
+            </span>
+          </div>
+        </div>
+        <div class="calib-footer">
+          <small>Emitida: {{ hoy | date: "dd/MM/yyyy" }}</small>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

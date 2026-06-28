@@ -1,0 +1,65 @@
+.no-print { padding: 0; }
+
+.etiquetas-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 24px;
+  background: #F5F5F5;
+  border-top: 2px dashed #BDBDBD;
+  min-height: 80px;
+}
+
+.tamano-pequena .etiqueta  { width: 151px; height: 94px; font-size: 7px; }
+.tamano-mediana .etiqueta  { width: 264px; height: 151px; font-size: 9px; }
+.tamano-grande  .etiqueta  { width: 378px; height: 227px; font-size: 11px; }
+
+.etiqueta {
+  border: 2px solid #212121;
+  border-radius: 4px;
+  overflow: hidden;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Arial', sans-serif;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.etiqueta-id {
+  .etiqueta-header-strip {
+    background: #1565C0; color: white; text-align: center;
+    padding: 2px 4px; font-size: 0.7em; font-weight: 700;
+    letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .etiqueta-body { flex:1; padding: 4px 6px; display:flex; flex-direction:column; gap:2px; }
+  .etiqueta-codigo { font-size: 1.5em; font-weight: 900; color: #1565C0; line-height: 1; }
+  .etiqueta-nombre { font-size: 1em; font-weight: 600; color: #212121; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .etiqueta-datos-row { display:flex; flex-wrap:wrap; gap: 4px 10px; margin-top: 2px; }
+  .etiqueta-dato { display:flex; flex-direction:column; }
+  .dato-label { font-size: 0.7em; color: #757575; text-transform: uppercase; }
+  .dato-valor { font-weight: 600; color: #212121; }
+}
+
+.etiqueta-calib {
+  border-width: 3px;
+  .calib-banda { padding: 3px 8px; display:flex; align-items:center; justify-content:center; }
+  .calib-estado { color: white; font-weight: 900; font-size: 0.85em; text-transform: uppercase; letter-spacing: 1px; }
+  .calib-body { flex:1; padding: 5px 8px; display:flex; flex-direction:column; gap:3px; }
+  .calib-equipo-codigo { font-size: 1.1em; font-weight: 800; color: #212121; }
+  .calib-equipo-nombre { font-size: 0.9em; color: #424242; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .calib-fechas { display:flex; flex-direction:column; gap:3px; margin-top:4px; border-top:1px solid #E0E0E0; padding-top:4px; }
+  .calib-fecha-item { display:flex; justify-content:space-between; align-items:baseline; }
+  .fecha-label { font-size: 0.75em; color: #757575; text-transform: uppercase; }
+  .fecha-valor { font-weight: 600; }
+  .fecha-grande { font-size: 1.3em; font-weight: 900; }
+  .calib-footer { margin-top:auto; padding-top:4px; border-top:1px dashed #E0E0E0; small { color:#9E9E9E; font-size:0.7em; } }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  .etiquetas-area { padding:0; background:white; border:none; gap:4mm; }
+  .tamano-pequena .etiqueta  { width: 40mm; height: 25mm; font-size: 6pt; }
+  .tamano-mediana .etiqueta  { width: 70mm; height: 40mm; font-size: 8pt; }
+  .tamano-grande  .etiqueta  { width: 100mm; height: 60mm; font-size: 10pt; }
+  @page { margin: 8mm; size: A4; }
+}
