@@ -33,6 +33,7 @@ export interface Equipment {
   fechaRecepcion?: string;
   ubicacion?: string;
   estado: EstadoEquipo;
+  observaciones?: string;
   seCalibraConFrecuencia?: boolean;
   frecuenciaCalibacionDias?: number;
   ultimaCalibracion?: string;

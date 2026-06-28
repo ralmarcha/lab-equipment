@@ -1,1 +1,345 @@
-<p>equipment-detail works!</p>
+<div style="padding: 24px" *ngIf="equipo">
+  <!-- Cabecera -->
+  <div
+    style="
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    "
+  >
+    <button mat-icon-button (click)="volver()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1 style="margin: 0; flex: 1">{{ equipo.nombre }}</h1>
+    <span
+      style="
+        background: #1565c0;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-weight: 700;
+      "
+    >
+      {{ equipo.numeroRegistro }}
+    </span>
+    <mat-chip>{{ equipo.estado }}</mat-chip>
+    <button
+      mat-raised-button
+      color="warn"
+      *ngIf="equipo.estado !== 'BAJA'"
+      (click)="abrirDialogBaja()"
+      style="margin-right: 8px"
+    >
+      <mat-icon>remove_circle</mat-icon> Dar de Baja
+    </button>
+    <button mat-raised-button color="primary" (click)="editar()">
+      <mat-icon>edit</mat-icon> Editar
+    </button>
+  </div>
+
+  <!-- Alerta calibración -->
+  <div
+    *ngIf="equipo.seCalibraConFrecuencia"
+    style="
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    "
+    [ngStyle]="{
+      background:
+        nivelAlerta === 'vencido'
+          ? '#FFEBEE'
+          : nivelAlerta === 'critico'
+            ? '#FBE9E7'
+            : nivelAlerta === 'aviso'
+              ? '#FFFDE7'
+              : '#E8F5E9',
+    }"
+  >
+    <mat-icon>{{ iconoAlerta }}</mat-icon>
+    <div>
+      <strong
+        >Próxima Calibración:
+        {{ equipo.proximaCalibracion | date: "dd/MM/yyyy" }}</strong
+      >
+      <small style="display: block">
+        {{
+          diasRestantes !== null
+            ? diasRestantes >= 0
+              ? "Faltan " + diasRestantes + " días"
+              : "Vencida hace " + -diasRestantes! + " días"
+            : ""
+        }}
+      </small>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <mat-tab-group>
+    <!-- INFO -->
+    <mat-tab label="Información">
+      <div style="padding: 16px 0">
+        <mat-card>
+          <mat-card-content>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 16px;
+                padding: 16px;
+              "
+            >
+              <div>
+                <small style="color: #757575">Número de registro</small>
+                <p style="margin: 0; font-weight: 600">
+                  {{ equipo.numeroRegistro }}
+                </p>
+              </div>
+              <div>
+                <small style="color: #757575">Nombre</small>
+                <p style="margin: 0; font-weight: 600">{{ equipo.nombre }}</p>
+              </div>
+              <div>
+                <small style="color: #757575">Marca</small>
+                <p style="margin: 0; font-weight: 600">
+                  {{ equipo.marca || "—" }}
+                </p>
+              </div>
+              <div>
+                <small style="color: #757575">Modelo</small>
+                <p style="margin: 0; font-weight: 600">
+                  {{ equipo.modelo || "—" }}
+                </p>
+              </div>
+              <div>
+                <small style="color: #757575">Nº Serie</small>
+                <p style="margin: 0; font-weight: 600">
+                  {{ equipo.numeroSerie || "—" }}
+                </p>
+              </div>
+              <div>
+                <small style="color: #757575">Ubicación</small>
+                <p style="margin: 0; font-weight: 600">
+                  {{ equipo.ubicacion || "—" }}
+                </p>
+              </div>
+              <div>
+                <small style="color: #757575">Fecha recepción</small>
+                <p style="margin: 0; font-weight: 600">
+                  {{ equipo.fechaRecepcion | date: "dd/MM/yyyy" }}
+                </p>
+              </div>
+              <div>
+                <small style="color: #757575">Estado</small>
+                <p style="margin: 0; font-weight: 600">{{ equipo.estado }}</p>
+              </div>
+            </div>
+            <div style="padding: 0 16px 16px" *ngIf="equipo.observaciones">
+              <small style="color: #757575">Observaciones</small>
+              <p style="margin: 4px 0">{{ equipo.observaciones }}</p>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div style="padding: 16px">
+              <h3>Calibración</h3>
+              <div
+                *ngIf="equipo.seCalibraConFrecuencia; else noCalib"
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(3, 1fr);
+                  gap: 16px;
+                "
+              >
+                <div>
+                  <small style="color: #757575">Frecuencia</small>
+                  <p style="margin: 0; font-weight: 600">
+                    Cada {{ equipo.frecuenciaCalibacionDias }} días
+                  </p>
+                </div>
+                <div>
+                  <small style="color: #757575">Última calibración</small>
+                  <p style="margin: 0; font-weight: 600">
+                    {{ equipo.ultimaCalibracion | date: "dd/MM/yyyy" }}
+                  </p>
+                </div>
+                <div>
+                  <small style="color: #757575">Próxima calibración</small>
+                  <p style="margin: 0; font-weight: 600">
+                    {{ equipo.proximaCalibracion | date: "dd/MM/yyyy" }}
+                  </p>
+                </div>
+              </div>
+              <ng-template #noCalib
+                ><p style="color: #757575">
+                  No requiere calibración periódica
+                </p></ng-template
+              >
+
+              <h3>Verificación</h3>
+              <div
+                *ngIf="equipo.seVerificaConFrecuencia; else noVerif"
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(3, 1fr);
+                  gap: 16px;
+                "
+              >
+                <div>
+                  <small style="color: #757575">Frecuencia</small>
+                  <p style="margin: 0; font-weight: 600">
+                    Cada {{ equipo.frecuenciaVerificacionDias }} días
+                  </p>
+                </div>
+                <div>
+                  <small style="color: #757575">Última verificación</small>
+                  <p style="margin: 0; font-weight: 600">
+                    {{ equipo.ultimaVerificacion | date: "dd/MM/yyyy" }}
+                  </p>
+                </div>
+                <div>
+                  <small style="color: #757575">Próxima verificación</small>
+                  <p style="margin: 0; font-weight: 600">
+                    {{ equipo.proximaVerificacion | date: "dd/MM/yyyy" }}
+                  </p>
+                </div>
+              </div>
+              <ng-template #noVerif
+                ><p style="color: #757575">
+                  No requiere verificación periódica
+                </p></ng-template
+              >
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- INCIDENCIAS -->
+    <mat-tab label="Incidencias ({{ incidencias.length }})">
+      <div style="padding: 16px 0">
+        <div
+          *ngIf="incidencias.length === 0"
+          style="text-align: center; padding: 48px; color: #757575"
+        >
+          <mat-icon style="font-size: 48px; width: 48px; height: 48px"
+            >check_circle_outline</mat-icon
+          >
+          <p>No hay incidencias registradas</p>
+        </div>
+        <mat-card style="margin-bottom: 12px" *ngFor="let inc of incidencias">
+          <mat-card-header>
+            <mat-icon mat-card-avatar>{{
+              getIconoIncidencia(inc.tipo)
+            }}</mat-icon>
+            <mat-card-title>{{ inc.tipo }}</mat-card-title>
+            <mat-card-subtitle
+              >{{ inc.fecha | date: "dd/MM/yyyy HH:mm" }} ·
+              {{ inc.registradaPor }}</mat-card-subtitle
+            >
+          </mat-card-header>
+          <mat-card-content>
+            <p>{{ inc.descripcion }}</p>
+            <mat-chip [color]="inc.resuelta ? 'primary' : 'warn'" selected>
+              {{ inc.resuelta ? "Resuelta" : "Abierta" }}
+            </mat-chip>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- CALIBRACIONES -->
+    <mat-tab label="Calibraciones ({{ calibraciones.length }})">
+      <div style="padding: 16px 0">
+        <div
+          *ngIf="calibraciones.length === 0"
+          style="text-align: center; padding: 48px; color: #757575"
+        >
+          <mat-icon style="font-size: 48px; width: 48px; height: 48px"
+            >tune</mat-icon
+          >
+          <p>No hay calibraciones registradas</p>
+        </div>
+        <mat-card style="margin-bottom: 12px" *ngFor="let cal of calibraciones">
+          <mat-card-content>
+            <div style="display: flex; align-items: center; gap: 16px">
+              <div style="flex: 1">
+                <strong>{{ cal.fechaCalibracion | date: "dd/MM/yyyy" }}</strong>
+                <span style="margin-left: 8px; color: #757575">{{
+                  cal.realizadoPor
+                }}</span>
+              </div>
+              <mat-chip
+                [color]="cal.resultado === 'CONFORME' ? 'primary' : 'warn'"
+                selected
+              >
+                {{ cal.resultado }}
+              </mat-chip>
+              <a
+                *ngIf="cal.certificadoUrl"
+                [href]="cal.certificadoUrl"
+                target="_blank"
+                mat-button
+                color="primary"
+              >
+                <mat-icon>open_in_new</mat-icon> Certificado
+              </a>
+            </div>
+            <p *ngIf="cal.observaciones" style="margin: 8px 0 0">
+              {{ cal.observaciones }}
+            </p>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- DOCUMENTOS -->
+    <mat-tab label="Documentos ({{ documentos.length }})">
+      <div style="padding: 16px 0">
+        <div
+          *ngIf="documentos.length === 0"
+          style="text-align: center; padding: 48px; color: #757575"
+        >
+          <mat-icon style="font-size: 48px; width: 48px; height: 48px"
+            >folder_open</mat-icon
+          >
+          <p>No hay documentos asociados</p>
+        </div>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+          "
+        >
+          <mat-card *ngFor="let doc of documentos">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>{{
+                getIconoDocumento(doc.tipo)
+              }}</mat-icon>
+              <mat-card-title>{{ doc.nombre }}</mat-card-title>
+              <mat-card-subtitle>{{ doc.tipo }}</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <p *ngIf="doc.descripcion">{{ doc.descripcion }}</p>
+            </mat-card-content>
+            <mat-card-actions>
+              <a mat-button color="primary" [href]="doc.url" target="_blank">
+                <mat-icon>open_in_new</mat-icon> Abrir
+              </a>
+            </mat-card-actions>
+          </mat-card>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
+
+<div *ngIf="cargando" style="text-align: center; padding: 48px">
+  <mat-spinner diameter="40" style="margin: 0 auto"></mat-spinner>
+</div>

@@ -5,6 +5,8 @@ import lombok.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 
 @Entity
 @Table(name = "equipos")
@@ -67,14 +69,17 @@ public class Equipment {
     private LocalDate proximaVerificacion;
 
     // ── Relaciones ───────────────────────────────────────────
+    @JsonIgnore
     @OneToMany(mappedBy = "equipo", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
     private List<Incidence> incidencias = new ArrayList<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "equipo", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
     private List<CalibrationRecord> calibraciones = new ArrayList<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "equipo", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
     private List<Document> documentos = new ArrayList<>();

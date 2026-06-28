@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 // Angular Material
 import { MatTableModule } from '@angular/material/table';
@@ -49,6 +50,7 @@ const routes: Routes = [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
+    MatProgressSpinnerModule,
     RouterModule.forChild(routes),
     MatTableModule,
     MatSortModule,
