@@ -2,6 +2,7 @@ package com.lab.equipment.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDate;
 
 @Entity
@@ -13,9 +14,10 @@ import java.time.LocalDate;
 public class Document {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "equipo_id", nullable = false)
     private Equipment equipo;
@@ -26,17 +28,13 @@ public class Document {
     @Enumerated(EnumType.STRING)
     private TipoDocumento tipo;
 
-    private String url;             // enlace externo (SharePoint, Google Drive, etc.)
-    private String archivoPath;     // si se sube al servidor
+    private String url;
     private LocalDate fechaSubida;
     private String version;
 
     public enum TipoDocumento {
-        PROCEDIMIENTO_ENSAYO,
-        PROCEDIMIENTO_CALIBRACION,
-        NORMA_ENSAYO,
-        CERTIFICADO_CALIBRACION,
-        MANUAL_FABRICANTE,
-        OTRO
+        PROCEDIMIENTO_ENSAYO, PROCEDIMIENTO_CALIBRACION,
+        NORMA_ENSAYO, CERTIFICADO_CALIBRACION,
+        MANUAL_FABRICANTE, OTRO
     }
 }

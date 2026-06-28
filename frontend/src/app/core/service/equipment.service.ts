@@ -116,4 +116,11 @@ export class EquipmentService {
         86400000,
     );
   }
+
+  updateIncidencia(id: string, incidencia: Incidence): Observable<Incidence> {
+    return this.http.put<Incidence>(
+      `${this.API}/incidencias/${id}`,
+      incidencia,
+    );
+  }
 }

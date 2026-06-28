@@ -59,6 +59,7 @@ export interface Incidence {
   fechaResolucion?: string;
   resolucion?: string;
   registradaPor?: string;
+  documentoUrl?: string;
 }
 
 export interface CalibrationRecord {

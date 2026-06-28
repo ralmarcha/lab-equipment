@@ -2,11 +2,9 @@ package com.lab.equipment.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDate;
 
-// =========================================================
-// Registro histórico de calibraciones
-// =========================================================
 @Entity
 @Table(name = "calibraciones")
 @Data
@@ -16,9 +14,10 @@ import java.time.LocalDate;
 public class CalibrationRecord {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "equipo_id", nullable = false)
     private Equipment equipo;
@@ -28,9 +27,9 @@ public class CalibrationRecord {
     @Enumerated(EnumType.STRING)
     private ResultadoCalibracion resultado;
 
-    private String realizadoPor;          // empresa/persona calibradora
+    private String realizadoPor;
     private String numeroCertificado;
-    private String certificadoUrl;        // enlace al certificado PDF
+    private String certificadoUrl;
 
     @Column(columnDefinition = "TEXT")
     private String observaciones;
