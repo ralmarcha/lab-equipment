@@ -1,0 +1,128 @@
+<!-- src/app/features/agenda/agenda.component.html -->
+
+<div class="page-container">
+  <div class="page-header">
+    <h1>
+      <mat-icon>event_note</mat-icon>
+      Agenda de Calibraciones y Verificaciones
+    </h1>
+    <button mat-stroked-button (click)="exportarPDF()">
+      <mat-icon>picture_as_pdf</mat-icon> Exportar
+    </button>
+  </div>
+
+  <!-- KPI cards rápidas -->
+  <div class="kpi-row">
+    <div class="kpi-card kpi-vencido" (click)="vistaActiva='hoy'">
+      <mat-icon>warning</mat-icon>
+      <div class="kpi-num">{{ countHoy }}</div>
+      <div class="kpi-label">Vencidas / Hoy</div>
+    </div>
+    <div class="kpi-card kpi-semana" (click)="vistaActiva='semana'">
+      <mat-icon>view_week</mat-icon>
+      <div class="kpi-num">{{ countSemana }}</div>
+      <div class="kpi-label">Esta semana</div>
+    </div>
+    <div class="kpi-card kpi-mes" (click)="vistaActiva='mes'">
+      <mat-icon>calendar_month</mat-icon>
+      <div class="kpi-num">{{ countMes }}</div>
+      <div class="kpi-label">Este mes</div>
+    </div>
+    <div class="kpi-card kpi-total" (click)="vistaActiva='todo'">
+      <mat-icon>list_alt</mat-icon>
+      <div class="kpi-num">{{ countTodo }}</div>
+      <div class="kpi-label">Próximos 60 días</div>
+    </div>
+  </div>
+
+  <!-- Selector de vista -->
+  <mat-button-toggle-group [(ngModel)]="vistaActiva" class="vista-selector">
+    <mat-button-toggle value="hoy">
+      <mat-icon>today</mat-icon> Vencidas / Hoy
+      <span class="toggle-badge" *ngIf="countHoy > 0">{{ countHoy }}</span>
+    </mat-button-toggle>
+    <mat-button-toggle value="semana">
+      <mat-icon>view_week</mat-icon> Esta semana
+      <span class="toggle-badge" *ngIf="countSemana > 0">{{ countSemana }}</span>
+    </mat-button-toggle>
+    <mat-button-toggle value="mes">
+      <mat-icon>calendar_month</mat-icon> Este mes
+    </mat-button-toggle>
+    <mat-button-toggle value="todo">
+      <mat-icon>list</mat-icon> 60 días
+    </mat-button-toggle>
+  </mat-button-toggle-group>
+
+  <!-- Sin tareas -->
+  <div class="empty-state" *ngIf="!cargando && tareasFiltradas.length === 0">
+    <mat-icon>check_circle_outline</mat-icon>
+    <p>No hay calibraciones ni verificaciones pendientes en este periodo.</p>
+  </div>
+
+  <!-- Cargando -->
+  <div class="loading-state" *ngIf="cargando">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Calculando agenda...</p>
+  </div>
+
+  <!-- Vista agenda agrupada por fecha -->
+  <div class="agenda-timeline" *ngIf="!cargando">
+    <div class="dia-grupo" *ngFor="let grupo of tareasAgrupadasPorFecha">
+
+      <!-- Cabecera de día -->
+      <div class="dia-header" [class.dia-hoy]="esDiaHoy(grupo.fecha)"
+                               [class.dia-pasado]="esDiaPasado(grupo.fecha)">
+        <div class="dia-numero">{{ grupo.fecha | date:'dd' }}</div>
+        <div class="dia-info">
+          <span class="dia-nombre">{{ grupo.fecha | date:'EEEE' | titlecase }}</span>
+          <span class="dia-mes">{{ grupo.fecha | date:'MMMM yyyy' }}</span>
+        </div>
+        <span class="dia-badge" *ngIf="esDiaHoy(grupo.fecha)">HOY</span>
+        <span class="dia-badge dia-badge-pasado" *ngIf="esDiaPasado(grupo.fecha)">VENCIDA</span>
+      </div>
+
+      <!-- Tareas del día -->
+      <div class="tareas-lista">
+        <mat-card class="tarea-card" *ngFor="let tarea of grupo.tareas"
+                  [class]="'urgencia-' + tarea.urgencia">
+          <mat-card-content>
+            <div class="tarea-row">
+
+              <!-- Tipo badge -->
+              <div class="tipo-badge" [class]="'tipo-' + tarea.tipo.toLowerCase()">
+                <mat-icon>{{ tarea.tipo === 'CALIBRACION' ? 'tune' : 'verified' }}</mat-icon>
+                {{ tarea.tipo === 'CALIBRACION' ? 'Calibración' : 'Verificación' }}
+              </div>
+
+              <!-- Info equipo -->
+              <div class="tarea-equipo">
+                <strong>{{ tarea.equipo.nombre }}</strong>
+                <span class="tarea-codigo">{{ tarea.equipo.codigo }}</span>
+                <small *ngIf="tarea.equipo.ubicacion">📍 {{ tarea.equipo.ubicacion }}</small>
+              </div>
+
+              <!-- Días restantes -->
+              <div class="dias-chip" [class]="'urgencia-' + tarea.urgencia">
+                {{ etiquetaDias(tarea.diasRestantes) }}
+              </div>
+
+              <!-- Acciones -->
+              <div class="tarea-acciones">
+                <button mat-icon-button [routerLink]="['/equipos', tarea.equipo.id]"
+                        matTooltip="Ver ficha del equipo">
+                  <mat-icon>open_in_new</mat-icon>
+                </button>
+                <button mat-raised-button color="primary" (click)="marcarRealizada(tarea)"
+                        matTooltip="Registrar como realizada">
+                  <mat-icon>check</mat-icon>
+                  Registrar
+                </button>
+              </div>
+
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+</div>

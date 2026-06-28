@@ -1,0 +1,278 @@
+/* src/styles.scss — Estilos globales del sistema de control de equipos */
+
+/* Variables de la paleta */
+:root {
+  --lab-primary: #1565C0;        /* Azul institucional */
+  --lab-accent: #00897B;         /* Verde teal para acciones */
+  --lab-warn: #E53935;           /* Rojo alertas */
+  --lab-caution: #F9A825;        /* Amarillo aviso */
+  --lab-bg: #F5F7FA;             /* Fondo suave */
+  --lab-surface: #FFFFFF;
+  --lab-text: #212121;
+  --lab-text-secondary: #757575;
+  --radius: 8px;
+}
+
+/* ---- Layout general ---- */
+.page-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: var(--lab-bg);
+  min-height: 100vh;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--lab-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 12px;
+  }
+}
+
+/* ---- Cards ---- */
+mat-card {
+  border-radius: var(--radius) !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08) !important;
+  margin-bottom: 16px;
+}
+
+/* ---- Niveles de alerta ---- */
+.alerta-ok { color: #2E7D32; }
+.alerta-aviso { color: var(--lab-caution); }
+.alerta-critico { color: #E65100; }
+.alerta-vencido { color: var(--lab-warn); }
+
+.fecha-ok { color: #2E7D32; font-weight: 500; }
+.fecha-aviso { color: var(--lab-caution); font-weight: 600; }
+.fecha-critico { color: #E65100; font-weight: 700; }
+.fecha-vencido { color: var(--lab-warn); font-weight: 700; }
+
+.alert-ok    { background: #E8F5E9; border-left: 4px solid #2E7D32; }
+.alert-aviso { background: #FFFDE7; border-left: 4px solid var(--lab-caution); }
+.alert-critico { background: #FBE9E7; border-left: 4px solid #E65100; }
+.alert-vencido { background: #FFEBEE; border-left: 4px solid var(--lab-warn); }
+
+/* ---- Estado chips ---- */
+.estado-chip {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+.estado-activo      { background: #E8F5E9; color: #2E7D32; }
+.estado-baja        { background: #FFEBEE; color: #C62828; }
+.estado-en_reparacion { background: #FFF3E0; color: #E65100; }
+.estado-en_calibracion { background: #E3F2FD; color: #1565C0; }
+
+/* ---- Info grid ---- */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.info-item {
+  label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--lab-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  span {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--lab-text);
+  }
+}
+
+/* ---- Timeline incidencias ---- */
+.timeline {
+  position: relative;
+  padding: 16px 0;
+}
+
+.timeline-item {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  &.resuelta .timeline-card {
+    opacity: 0.75;
+    border-left: 3px solid #4CAF50;
+  }
+}
+
+.timeline-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--lab-primary);
+  color: white;
+  margin-top: 8px;
+
+  &.tipo-averia    { background: var(--lab-warn); }
+  &.tipo-mantenimiento { background: var(--lab-caution); }
+  &.tipo-calibracion { background: var(--lab-primary); }
+  &.tipo-verificacion { background: var(--lab-accent); }
+  &.tipo-observacion { background: #78909C; }
+}
+
+.timeline-card {
+  flex: 1;
+  border-left: 3px solid #E0E0E0;
+}
+
+/* ---- Documentos grid ---- */
+.documentos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.documento-card {
+  .doc-icon {
+    font-size: 32px !important;
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ---- Tab content ---- */
+.tab-content {
+  padding: 24px 0;
+}
+
+.tab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+}
+
+.tab-count {
+  margin-left: 6px;
+  color: var(--lab-text-secondary);
+  font-size: 0.85rem;
+}
+
+/* ---- Equipment header ---- */
+.equipment-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.equipment-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+  }
+}
+
+.codigo-badge {
+  background: var(--lab-primary);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.calibracion-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+
+  strong { display: block; }
+  small { color: var(--lab-text-secondary); }
+}
+
+/* ---- Filtros ---- */
+.filters-card .filters-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+
+  .search-field { flex: 1; min-width: 200px; }
+  mat-form-field { min-width: 160px; }
+}
+
+/* ---- Empty state ---- */
+.empty-state {
+  text-align: center;
+  padding: 48px 0;
+  color: var(--lab-text-secondary);
+
+  mat-icon { font-size: 48px; width: 48px; height: 48px; opacity: 0.4; }
+  p { margin-top: 8px; font-size: 0.95rem; }
+}
+
+/* ---- Misc ---- */
+.section-divider { margin: 24px 0; }
+.text-muted { color: var(--lab-text-secondary); font-style: italic; }
+.spacer { flex: 1; }
+.full-width-table { width: 100%; }
+.dias-label { color: var(--lab-text-secondary); font-size: 0.8rem; }
+
+/* ---- Tabla equipos ---- */
+.equipos-table {
+  width: 100%;
+
+  .equipo-row {
+    cursor: pointer;
+    transition: background 0.15s;
+    &:hover { background: #F5F5F5; }
+  }
+}
+
+.no-data-cell {
+  text-align: center;
+  padding: 32px !important;
+  color: var(--lab-text-secondary);
+
+  mat-icon { vertical-align: middle; margin-right: 8px; }
+}
+
+/* ---- Angular Material overrides ---- */
+.mat-mdc-tab-labels { background: white; border-bottom: 1px solid #E0E0E0; }

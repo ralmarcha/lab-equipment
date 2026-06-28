@@ -1,0 +1,172 @@
+<!-- src/app/features/labels/label-print.component.html -->
+
+<!-- PANEL DE CONTROL (se oculta al imprimir con @media print) -->
+<div class="control-panel no-print">
+  <div class="page-header">
+    <h1><mat-icon>label</mat-icon> Impresión de Etiquetas</h1>
+  </div>
+
+  <div class="control-row">
+    <!-- Tipo de etiqueta -->
+    <mat-card class="control-card">
+      <mat-card-header><mat-card-title>Tipo de etiqueta</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <mat-radio-group [(ngModel)]="tipoEtiqueta" class="radio-group">
+          <mat-radio-button value="identificacion">
+            <div class="radio-label">
+              <mat-icon>badge</mat-icon>
+              <div>
+                <strong>Identificación</strong>
+                <small>Código, nombre, marca, serie, ubicación</small>
+              </div>
+            </div>
+          </mat-radio-button>
+          <mat-radio-button value="calibracion">
+            <div class="radio-label">
+              <mat-icon>tune</mat-icon>
+              <div>
+                <strong>Estado de Calibración</strong>
+                <small>Fecha validez, próxima calibración, semáforo</small>
+              </div>
+            </div>
+          </mat-radio-button>
+        </mat-radio-group>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Tamaño -->
+    <mat-card class="control-card">
+      <mat-card-header><mat-card-title>Tamaño</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <mat-button-toggle-group [(ngModel)]="tamano">
+          <mat-button-toggle value="pequena">Pequeña<br><small>40×25mm</small></mat-button-toggle>
+          <mat-button-toggle value="mediana">Mediana<br><small>70×40mm</small></mat-button-toggle>
+          <mat-button-toggle value="grande">Grande<br><small>100×60mm</small></mat-button-toggle>
+        </mat-button-toggle-group>
+        <mat-slide-toggle [(ngModel)]="mostrarQR" color="primary" class="qr-toggle">
+          Incluir código QR
+        </mat-slide-toggle>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Selección de equipos -->
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Seleccionar equipos ({{ seleccionados.size }} seleccionados)</mat-card-title>
+      <span class="spacer"></span>
+      <button mat-button (click)="seleccionarTodos()">Seleccionar todos</button>
+      <button mat-button (click)="limpiarSeleccion()">Limpiar</button>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="equipos-grid-selector">
+        <div class="equipo-selector-item"
+             *ngFor="let eq of equipos"
+             [class.seleccionado]="seleccionados.has(eq.id!)"
+             (click)="toggleSeleccion(eq.id!)">
+          <mat-checkbox [checked]="seleccionados.has(eq.id!)"
+                        (change)="toggleSeleccion(eq.id!)"
+                        (click)="$event.stopPropagation()">
+          </mat-checkbox>
+          <div class="equipo-selector-info">
+            <strong>{{ eq.codigo }}</strong>
+            <span>{{ eq.nombre }}</span>
+            <small>{{ eq.marca }}</small>
+          </div>
+          <div class="mini-alerta" [class]="'nivel-' + getNivelAlerta(eq).toLowerCase()"
+               *ngIf="eq.seCalibraConFrecuencia">
+            {{ getNivelAlerta(eq) }}
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="print-actions">
+    <button mat-raised-button color="primary" (click)="imprimirEtiquetas()"
+            [disabled]="seleccionados.size === 0">
+      <mat-icon>print</mat-icon>
+      Imprimir {{ seleccionados.size }} etiqueta{{ seleccionados.size !== 1 ? 's' : '' }}
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     ÁREA DE ETIQUETAS (visible solo al imprimir)
+     ═══════════════════════════════════════════════════════ -->
+<div class="etiquetas-area" [class]="'tamano-' + tamano">
+
+  <!-- ETIQUETA DE IDENTIFICACIÓN -->
+  <ng-container *ngIf="tipoEtiqueta === 'identificacion'">
+    <div class="etiqueta etiqueta-id" *ngFor="let eq of equiposSeleccionados">
+      <div class="etiqueta-header-strip">EQUIPO DE LABORATORIO</div>
+      <div class="etiqueta-body">
+        <div class="etiqueta-codigo">{{ eq.codigo }}</div>
+        <div class="etiqueta-nombre">{{ eq.nombre }}</div>
+        <div class="etiqueta-datos-row">
+          <div class="etiqueta-dato" *ngIf="eq.marca">
+            <span class="dato-label">Marca</span>
+            <span class="dato-valor">{{ eq.marca }}</span>
+          </div>
+          <div class="etiqueta-dato" *ngIf="eq.modelo">
+            <span class="dato-label">Modelo</span>
+            <span class="dato-valor">{{ eq.modelo }}</span>
+          </div>
+          <div class="etiqueta-dato" *ngIf="eq.numeroSerie">
+            <span class="dato-label">N.º Serie</span>
+            <span class="dato-valor">{{ eq.numeroSerie }}</span>
+          </div>
+          <div class="etiqueta-dato" *ngIf="eq.ubicacion">
+            <span class="dato-label">Ubicación</span>
+            <span class="dato-valor">{{ eq.ubicacion }}</span>
+          </div>
+        </div>
+        <div class="etiqueta-qr" *ngIf="mostrarQR">
+          <!-- Placeholder QR — en producción usar qrcode library -->
+          <div class="qr-placeholder">
+            <span>QR</span>
+            <small>{{ eq.codigo }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ETIQUETA DE CALIBRACIÓN -->
+  <ng-container *ngIf="tipoEtiqueta === 'calibracion'">
+    <div class="etiqueta etiqueta-calib" *ngFor="let eq of equiposSeleccionados"
+         [style.border-color]="getColorCalib(eq)">
+
+      <!-- Banda de color semáforo -->
+      <div class="calib-banda" [style.background]="getColorCalib(eq)">
+        <span class="calib-estado">{{ getEstadoCalib(eq) }}</span>
+      </div>
+
+      <div class="calib-body">
+        <div class="calib-equipo-codigo">{{ eq.codigo }}</div>
+        <div class="calib-equipo-nombre">{{ eq.nombre }}</div>
+
+        <div class="calib-fechas">
+          <div class="calib-fecha-item">
+            <span class="fecha-label">Última calibración</span>
+            <span class="fecha-valor">{{ eq.ultimaCalibracion | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="calib-fecha-item calib-proxima">
+            <span class="fecha-label">VÁLIDO HASTA</span>
+            <span class="fecha-valor fecha-grande" [style.color]="getColorCalib(eq)">
+              {{ eq.proximaCalibracion | date:'dd/MM/yyyy' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="calib-footer">
+          <small>Emitida: {{ hoy | date:'dd/MM/yyyy' }}</small>
+          <div class="calib-qr" *ngIf="mostrarQR">
+            <div class="qr-placeholder qr-sm"><span>QR</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+</div>

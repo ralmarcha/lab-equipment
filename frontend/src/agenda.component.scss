@@ -1,0 +1,73 @@
+/* agenda.component.scss */
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.kpi-card {
+  border-radius: 10px; padding: 16px 20px; cursor: pointer;
+  display: flex; align-items: center; gap: 12px;
+  transition: transform 0.15s, box-shadow 0.15s; color: white;
+  &:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  mat-icon  { font-size: 28px; width: 28px; height: 28px; opacity: .9; }
+  .kpi-num  { font-size: 2rem; font-weight: 800; line-height: 1; }
+  .kpi-label{ font-size: 0.8rem; opacity: .9; }
+  &.kpi-vencido { background: linear-gradient(135deg,#C62828,#E53935); }
+  &.kpi-semana  { background: linear-gradient(135deg,#E65100,#F57C00); }
+  &.kpi-mes     { background: linear-gradient(135deg,#1565C0,#1976D2); }
+  &.kpi-total   { background: linear-gradient(135deg,#37474F,#546E7A); }
+}
+.vista-selector { margin-bottom: 24px; width: 100%; mat-button-toggle { flex:1; } }
+.toggle-badge {
+  display:inline-flex; align-items:center; justify-content:center;
+  background:#E53935; color:white; border-radius:10px; padding:1px 6px;
+  font-size:.7rem; font-weight:700; margin-left:6px; min-width:18px;
+}
+.agenda-timeline { display:flex; flex-direction:column; gap:0; }
+.dia-grupo { margin-bottom:24px; }
+.dia-header {
+  display:flex; align-items:center; gap:12px;
+  padding:10px 16px; background:#ECEFF1;
+  border-radius:8px 8px 0 0; border-left:4px solid #90A4AE; margin-bottom:4px;
+  &.dia-hoy    { background:#E3F2FD; border-left-color:#1565C0; .dia-nombre { color:#1565C0; font-weight:700; } }
+  &.dia-pasado { background:#FFEBEE; border-left-color:#C62828; }
+}
+.dia-numero { font-size:2rem; font-weight:800; color:#455A64; min-width:40px; text-align:center; }
+.dia-info   { flex:1; .dia-nombre { display:block; font-weight:600; font-size:1rem; } .dia-mes { color:#78909C; font-size:.85rem; } }
+.dia-badge  { background:#1565C0; color:white; padding:3px 10px; border-radius:12px; font-size:.75rem; font-weight:700;
+              &.dia-badge-pasado { background:#C62828; } }
+.tareas-lista { display:flex; flex-direction:column; gap:6px; padding:0 0 0 8px; }
+.tarea-card {
+  border-left:3px solid #E0E0E0; border-radius:0 8px 8px 0 !important;
+  &.urgencia-vencida     { border-left-color:#C62828; }
+  &.urgencia-hoy         { border-left-color:#E65100; }
+  &.urgencia-esta_semana { border-left-color:#F9A825; }
+  &.urgencia-este_mes    { border-left-color:#1565C0; }
+}
+.tarea-row { display:flex; align-items:center; gap:16px; padding:4px 0; }
+.tipo-badge {
+  display:flex; align-items:center; gap:4px; padding:4px 10px;
+  border-radius:6px; font-size:.75rem; font-weight:700; white-space:nowrap;
+  min-width:110px; justify-content:center;
+  mat-icon { font-size:16px; width:16px; height:16px; }
+  &.tipo-calibracion  { background:#E3F2FD; color:#1565C0; }
+  &.tipo-verificacion { background:#E8F5E9; color:#2E7D32; }
+}
+.tarea-equipo {
+  flex:1; strong { display:block; font-size:.95rem; }
+  .tarea-codigo { color:#1565C0; font-size:.8rem; font-weight:600; margin-right:8px; }
+  small { color:#9E9E9E; font-size:.78rem; }
+}
+.dias-chip {
+  padding:4px 12px; border-radius:20px; font-size:.78rem; font-weight:600; white-space:nowrap;
+  &.urgencia-vencida     { background:#FFEBEE; color:#C62828; }
+  &.urgencia-hoy         { background:#FBE9E7; color:#E65100; }
+  &.urgencia-esta_semana { background:#FFFDE7; color:#F57F17; }
+  &.urgencia-este_mes    { background:#E3F2FD; color:#1565C0; }
+  &.urgencia-proximo_mes { background:#F3E5F5; color:#6A1B9A; }
+}
+.tarea-acciones { display:flex; align-items:center; gap:8px; }
+.loading-state  { display:flex; align-items:center; gap:16px; padding:48px; justify-content:center; color:#757575; }
+.empty-state    { text-align:center; padding:48px; color:#757575; mat-icon { font-size:48px; width:48px; height:48px; opacity:.4; } }

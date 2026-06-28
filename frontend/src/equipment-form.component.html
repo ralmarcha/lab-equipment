@@ -1,0 +1,160 @@
+<!-- src/app/features/equipment/equipment-form/equipment-form.component.html -->
+
+<div class="page-container">
+  <div class="page-header">
+    <button mat-icon-button (click)="volver()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>
+      <mat-icon>{{ esEdicion ? 'edit' : 'add_circle' }}</mat-icon>
+      {{ esEdicion ? 'Editar Equipo' : 'Nuevo Equipo' }}
+    </h1>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+    <div class="form-grid">
+
+      <!-- SECCIÓN 1: Datos identificativos -->
+      <mat-card class="form-section">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>fingerprint</mat-icon>
+          <mat-card-title>Identificación del Equipo</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="fields-row">
+            <mat-form-field appearance="outline" class="field-sm">
+              <mat-label>Código *</mat-label>
+              <input matInput formControlName="codigo" placeholder="LAB-001">
+              <mat-error *ngIf="form.get('codigo')?.hasError('required')">El código es obligatorio</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="field-lg">
+              <mat-label>Nombre del equipo *</mat-label>
+              <input matInput formControlName="nombre" placeholder="Balanza analítica">
+              <mat-error *ngIf="form.get('nombre')?.hasError('required')">El nombre es obligatorio</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="fields-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Marca</mat-label>
+              <input matInput formControlName="marca" placeholder="Mettler Toledo">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Modelo</mat-label>
+              <input matInput formControlName="modelo" placeholder="XS205">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Número de Serie</mat-label>
+              <input matInput formControlName="numeroSerie" placeholder="SN-12345678">
+            </mat-form-field>
+          </div>
+          <div class="fields-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Fecha de Recepción</mat-label>
+              <input matInput [matDatepicker]="pickerRecepcion" formControlName="fechaRecepcion">
+              <mat-datepicker-toggle matIconSuffix [for]="pickerRecepcion"></mat-datepicker-toggle>
+              <mat-datepicker #pickerRecepcion></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Ubicación</mat-label>
+              <input matInput formControlName="ubicacion" placeholder="Sala A - Banco 3">
+              <mat-icon matSuffix>place</mat-icon>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Estado</mat-label>
+              <mat-select formControlName="estado">
+                <mat-option value="ACTIVO">✅ Activo</mat-option>
+                <mat-option value="EN_REPARACION">🔧 En Reparación</mat-option>
+                <mat-option value="EN_CALIBRACION">⚙️ En Calibración</mat-option>
+                <mat-option value="BAJA">🚫 Baja</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Observaciones generales</mat-label>
+            <textarea matInput formControlName="observaciones" rows="2"
+              placeholder="Notas sobre el equipo, condiciones especiales de uso..."></textarea>
+          </mat-form-field>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- SECCIÓN 2: Calibración -->
+      <mat-card class="form-section">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>tune</mat-icon>
+          <mat-card-title>Calibración</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-slide-toggle formControlName="seCalibraConFrecuencia" color="primary" class="toggle-field">
+            Este equipo requiere calibración periódica
+          </mat-slide-toggle>
+          <div class="conditional-fields" *ngIf="form.get('seCalibraConFrecuencia')?.value">
+            <div class="fields-row">
+              <mat-form-field appearance="outline" class="field-sm">
+                <mat-label>Frecuencia (días)</mat-label>
+                <input matInput type="number" formControlName="frecuenciaCalibacionDias" placeholder="365">
+                <mat-hint>365=anual · 180=semestral · 90=trimestral</mat-hint>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Última Calibración</mat-label>
+                <input matInput [matDatepicker]="pickerUltCalib" formControlName="ultimaCalibracion">
+                <mat-datepicker-toggle matIconSuffix [for]="pickerUltCalib"></mat-datepicker-toggle>
+                <mat-datepicker #pickerUltCalib></mat-datepicker>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="readonly-field">
+                <mat-label>Próxima Calibración (calculada)</mat-label>
+                <input matInput [value]="proximaCalibracionCalculada | date:'dd/MM/yyyy'" readonly>
+                <mat-icon matSuffix [class]="'alerta-' + nivelAlertaCalib.toLowerCase()">{{ iconoAlertaCalib }}</mat-icon>
+              </mat-form-field>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- SECCIÓN 3: Verificación -->
+      <mat-card class="form-section">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>verified</mat-icon>
+          <mat-card-title>Verificación</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-slide-toggle formControlName="seVerificaConFrecuencia" color="primary" class="toggle-field">
+            Este equipo requiere verificación periódica
+          </mat-slide-toggle>
+          <div class="conditional-fields" *ngIf="form.get('seVerificaConFrecuencia')?.value">
+            <div class="fields-row">
+              <mat-form-field appearance="outline" class="field-sm">
+                <mat-label>Frecuencia (días)</mat-label>
+                <input matInput type="number" formControlName="frecuenciaVerificacionDias" placeholder="30">
+                <mat-hint>7=semanal · 30=mensual · 90=trimestral</mat-hint>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Última Verificación</mat-label>
+                <input matInput [matDatepicker]="pickerUltVerif" formControlName="ultimaVerificacion">
+                <mat-datepicker-toggle matIconSuffix [for]="pickerUltVerif"></mat-datepicker-toggle>
+                <mat-datepicker #pickerUltVerif></mat-datepicker>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="readonly-field">
+                <mat-label>Próxima Verificación (calculada)</mat-label>
+                <input matInput [value]="proximaVerificacionCalculada | date:'dd/MM/yyyy'" readonly>
+              </mat-form-field>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+    </div><!-- /form-grid -->
+
+    <div class="form-actions">
+      <button mat-button type="button" (click)="volver()">Cancelar</button>
+      <button mat-raised-button color="warn" type="button"
+              *ngIf="esEdicion && equipo?.estado !== 'BAJA'"
+              (click)="abrirDialogBaja()">
+        <mat-icon>remove_circle</mat-icon> Dar de Baja
+      </button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || guardando">
+        <mat-icon>save</mat-icon>
+        {{ guardando ? 'Guardando...' : (esEdicion ? 'Guardar Cambios' : 'Crear Equipo') }}
+      </button>
+    </div>
+  </form>
+</div>

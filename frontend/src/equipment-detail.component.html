@@ -1,0 +1,280 @@
+<!-- src/app/features/equipment/equipment-detail/equipment-detail.component.html -->
+
+<div class="page-container" *ngIf="equipo">
+
+  <!-- Cabecera del equipo -->
+  <div class="equipment-header">
+    <button mat-icon-button routerLink="/equipos" class="back-btn">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+
+    <div class="equipment-title">
+      <h1>{{ equipo.nombre }}</h1>
+      <span class="codigo-badge">{{ equipo.codigo }}</span>
+      <mat-chip [class]="'estado-chip estado-' + equipo.estado.toLowerCase()">
+        {{ equipo.estado }}
+      </mat-chip>
+    </div>
+
+    <!-- Alerta calibración prominente -->
+    <div class="calibracion-alert" [class]="'alert-' + nivelAlerta.toLowerCase()" *ngIf="equipo.seCalibraConFrecuencia">
+      <mat-icon>{{ iconoAlerta }}</mat-icon>
+      <div>
+        <strong>Próxima Calibración: {{ equipo.proximaCalibracion | date:'dd/MM/yyyy' }}</strong>
+        <small>{{ diasRestantes !== null ? (diasRestantes >= 0 ? 'Faltan ' + diasRestantes + ' días' : 'Vencida hace ' + (-diasRestantes) + ' días') : '' }}</small>
+      </div>
+    </div>
+
+    <button mat-raised-button color="primary" [routerLink]="['/equipos', equipo.id, 'editar']">
+      <mat-icon>edit</mat-icon> Editar
+    </button>
+  </div>
+
+  <!-- Tabs de contenido -->
+  <mat-tab-group animationDuration="200ms" class="detail-tabs">
+
+    <!-- TAB 1: Información General -->
+    <mat-tab label="Información General">
+      <ng-template mat-tab-label>
+        <mat-icon>info</mat-icon>&nbsp;Información
+      </ng-template>
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-content>
+            <div class="info-grid">
+              <div class="info-item">
+                <label>Código</label>
+                <span>{{ equipo.codigo }}</span>
+              </div>
+              <div class="info-item">
+                <label>Nombre</label>
+                <span>{{ equipo.nombre }}</span>
+              </div>
+              <div class="info-item">
+                <label>Número de Serie</label>
+                <span>{{ equipo.numeroSerie || '—' }}</span>
+              </div>
+              <div class="info-item">
+                <label>Modelo</label>
+                <span>{{ equipo.modelo || '—' }}</span>
+              </div>
+              <div class="info-item">
+                <label>Marca</label>
+                <span>{{ equipo.marca || '—' }}</span>
+              </div>
+              <div class="info-item">
+                <label>Fecha de Recepción</label>
+                <span>{{ equipo.fechaRecepcion | date:'dd/MM/yyyy' }}</span>
+              </div>
+              <div class="info-item">
+                <label>Ubicación</label>
+                <span>{{ equipo.ubicacion || '—' }}</span>
+              </div>
+            </div>
+
+            <mat-divider class="section-divider"></mat-divider>
+
+            <!-- Calibración -->
+            <h3>
+              <mat-icon>tune</mat-icon> Calibración
+            </h3>
+            <div class="info-grid" *ngIf="equipo.seCalibraConFrecuencia; else noCalibra">
+              <div class="info-item">
+                <label>Frecuencia</label>
+                <span>Cada {{ equipo.frecuenciaCalibacionDias }} días</span>
+              </div>
+              <div class="info-item">
+                <label>Última Calibración</label>
+                <span>{{ equipo.ultimaCalibracion | date:'dd/MM/yyyy' }}</span>
+              </div>
+              <div class="info-item">
+                <label>Próxima Calibración</label>
+                <span [class]="'fecha-' + nivelAlerta.toLowerCase()">
+                  {{ equipo.proximaCalibracion | date:'dd/MM/yyyy' }}
+                </span>
+              </div>
+            </div>
+            <ng-template #noCalibra>
+              <p class="text-muted">Este equipo no requiere calibración periódica.</p>
+            </ng-template>
+
+            <mat-divider class="section-divider"></mat-divider>
+
+            <!-- Verificación -->
+            <h3>
+              <mat-icon>verified</mat-icon> Verificación
+            </h3>
+            <div class="info-grid" *ngIf="equipo.seVerificaConFrecuencia; else noVerifica">
+              <div class="info-item">
+                <label>Frecuencia</label>
+                <span>Cada {{ equipo.frecuenciaVerificacionDias }} días</span>
+              </div>
+              <div class="info-item">
+                <label>Última Verificación</label>
+                <span>{{ equipo.ultimaVerificacion | date:'dd/MM/yyyy' }}</span>
+              </div>
+              <div class="info-item">
+                <label>Próxima Verificación</label>
+                <span>{{ equipo.proximaVerificacion | date:'dd/MM/yyyy' }}</span>
+              </div>
+            </div>
+            <ng-template #noVerifica>
+              <p class="text-muted">Este equipo no requiere verificación periódica.</p>
+            </ng-template>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- TAB 2: Incidencias -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>report_problem</mat-icon>&nbsp;Incidencias
+        <span class="tab-count" *ngIf="incidencias.length">({{ incidencias.length }})</span>
+      </ng-template>
+      <div class="tab-content">
+        <div class="tab-header">
+          <h2>Historial de Incidencias</h2>
+          <button mat-raised-button color="accent" (click)="abrirDialogIncidencia()">
+            <mat-icon>add</mat-icon> Nueva Incidencia
+          </button>
+        </div>
+
+        <div class="timeline" *ngIf="incidencias.length; else sinIncidencias">
+          <div class="timeline-item" *ngFor="let inc of incidencias"
+               [class.resuelta]="inc.resuelta">
+            <div class="timeline-icon" [class]="'tipo-' + inc.tipo.toLowerCase()">
+              <mat-icon>{{ getIconoIncidencia(inc.tipo) }}</mat-icon>
+            </div>
+            <mat-card class="timeline-card">
+              <mat-card-header>
+                <mat-card-title>{{ inc.tipo | tipoLabel }}</mat-card-title>
+                <mat-card-subtitle>{{ inc.fecha | date:'dd/MM/yyyy HH:mm' }} · {{ inc.registradaPor }}</mat-card-subtitle>
+                <span class="spacer"></span>
+                <mat-chip [color]="inc.resuelta ? 'primary' : 'warn'" selected>
+                  {{ inc.resuelta ? 'Resuelta' : 'Abierta' }}
+                </mat-chip>
+              </mat-card-header>
+              <mat-card-content>
+                <p>{{ inc.descripcion }}</p>
+                <p *ngIf="inc.resolucion" class="resolucion">
+                  <strong>Resolución:</strong> {{ inc.resolucion }}
+                </p>
+              </mat-card-content>
+              <mat-card-actions *ngIf="!inc.resuelta">
+                <button mat-button color="primary" (click)="resolverIncidencia(inc)">
+                  <mat-icon>check</mat-icon> Marcar como resuelta
+                </button>
+              </mat-card-actions>
+            </mat-card>
+          </div>
+        </div>
+
+        <ng-template #sinIncidencias>
+          <div class="empty-state">
+            <mat-icon>check_circle_outline</mat-icon>
+            <p>No hay incidencias registradas para este equipo.</p>
+          </div>
+        </ng-template>
+      </div>
+    </mat-tab>
+
+    <!-- TAB 3: Calibraciones -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>tune</mat-icon>&nbsp;Calibraciones
+      </ng-template>
+      <div class="tab-content">
+        <div class="tab-header">
+          <h2>Historial de Calibraciones</h2>
+          <button mat-raised-button color="primary" (click)="abrirDialogCalibracion()">
+            <mat-icon>add</mat-icon> Registrar Calibración
+          </button>
+        </div>
+
+        <table mat-table [dataSource]="calibraciones" class="full-width-table" *ngIf="calibraciones.length; else sinCalibraciones">
+          <ng-container matColumnDef="fecha">
+            <th mat-header-cell *matHeaderCellDef>Fecha</th>
+            <td mat-cell *matCellDef="let c">{{ c.fechaCalibracion | date:'dd/MM/yyyy' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="resultado">
+            <th mat-header-cell *matHeaderCellDef>Resultado</th>
+            <td mat-cell *matCellDef="let c">
+              <mat-chip [color]="c.resultado === 'CONFORME' ? 'primary' : 'warn'" selected>
+                {{ c.resultado }}
+              </mat-chip>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="realizadoPor">
+            <th mat-header-cell *matHeaderCellDef>Realizado por</th>
+            <td mat-cell *matCellDef="let c">{{ c.realizadoPor }}</td>
+          </ng-container>
+          <ng-container matColumnDef="certificado">
+            <th mat-header-cell *matHeaderCellDef>Certificado</th>
+            <td mat-cell *matCellDef="let c">
+              <a *ngIf="c.certificadoUrl" [href]="c.certificadoUrl" target="_blank" mat-button color="primary">
+                <mat-icon>open_in_new</mat-icon> Ver
+              </a>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="['fecha','resultado','realizadoPor','certificado']"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['fecha','resultado','realizadoPor','certificado'];"></tr>
+        </table>
+
+        <ng-template #sinCalibraciones>
+          <div class="empty-state">
+            <mat-icon>tune</mat-icon>
+            <p>No hay calibraciones registradas.</p>
+          </div>
+        </ng-template>
+      </div>
+    </mat-tab>
+
+    <!-- TAB 4: Documentos -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>folder</mat-icon>&nbsp;Documentos
+      </ng-template>
+      <div class="tab-content">
+        <div class="tab-header">
+          <h2>Documentación Asociada</h2>
+          <button mat-raised-button (click)="abrirDialogDocumento()">
+            <mat-icon>add_link</mat-icon> Añadir Documento
+          </button>
+        </div>
+
+        <div class="documentos-grid" *ngIf="documentos.length; else sinDocumentos">
+          <mat-card class="documento-card" *ngFor="let doc of documentos">
+            <mat-card-header>
+              <mat-icon mat-card-avatar [class]="'doc-icon tipo-' + doc.tipo.toLowerCase()">
+                {{ getIconoDocumento(doc.tipo) }}
+              </mat-icon>
+              <mat-card-title>{{ doc.nombre }}</mat-card-title>
+              <mat-card-subtitle>{{ doc.tipo | tipoDocLabel }}</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <p *ngIf="doc.descripcion">{{ doc.descripcion }}</p>
+              <small *ngIf="doc.version">Versión: {{ doc.version }}</small>
+            </mat-card-content>
+            <mat-card-actions>
+              <a mat-button color="primary" [href]="doc.url" target="_blank">
+                <mat-icon>open_in_new</mat-icon> Abrir
+              </a>
+              <button mat-icon-button color="warn" (click)="eliminarDocumento(doc)" matTooltip="Eliminar">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
+
+        <ng-template #sinDocumentos>
+          <div class="empty-state">
+            <mat-icon>folder_open</mat-icon>
+            <p>No hay documentos asociados a este equipo.</p>
+          </div>
+        </ng-template>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>
